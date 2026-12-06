@@ -39,6 +39,7 @@ My work focuses on turning complex database operations into **reliable, observab
 | Project | Engineering Focus |
 |---|---|
 | **[Always On Command Center for SQL Server](https://github.com/lachungo/sql-server-always-on-command-center)** | AG-aware monitoring that doesn't stop at "something is wrong": failover verdicts that separate replication readiness from operational readiness, six transaction-log rules on every replica, rule-specific Diagnose → Fix → Verify runbooks, Outlook and Slack alerts with then-and-now, and **Logs and events**: Extended Events, error log, Agent log and job history from every replica on one UTC timeline. One-command lab install; tested on every push. [Article](https://lnkd.in/eeAPEDnP) |
+| **[RCA Command Center for SQL Server](https://github.com/lachungo/sql-server-rca-command-center)** | Read-only root-cause console that answers "the app is slow": correlates seven domains for an incident window and returns a verdict with its reasons (root cause, contributing domains, symptoms, what started first, a ruled-out reason for every other domain, and INCONCLUSIVE when evidence is thin). Who-blocks-whom with approval-gated KILL scripts it never runs, plain-English questions per instance or per database, Query Store and deadlock graphs in the page, and 19 read-only MCP tools. |
 | **[Agentic AI RCA Toolkit for SQL Server](https://github.com/lachungo/agentic-ai-rca-toolkit)** | SQL Server flight recorder correlating CPU, blocking, I/O, memory, TempDB, transaction-log, and connectivity evidence. Preserves strict lineage between an execution, its runtime parameters, matching actual execution plan, findings, and root-cause classification. |
 | [Self-Healing Transactional Replication](https://github.com/lachungo/sql-server-self-healing-replication) | Self-measuring, self-healing replication framework: tracer-token latency SLO, row-level repair of 20598 and 2627/2601 judged by the publisher, silent-drift detection with a tracer-token barrier, timed chaos tests, and verdict-first reports. [Live reports](https://lachungo.github.io/sql-server-self-healing-replication/) · [Article](https://www.linkedin.com/pulse/how-i-built-self-healing-transactional-replication-sql-louis-achungo-x4ece/) |
 | **[SQL Server VLDB Index Maintenance Framework](https://github.com/lachungo/sql-server-vldb-index-maintenance-framework)** | Queue-based maintenance orchestration for multi-terabyte SQL Server estates, including AG-aware execution, resumable maintenance windows, storage guardrails, observability, and recovery workflows. |
@@ -55,6 +56,7 @@ My work focuses on turning complex database operations into **reliable, observab
 - Reduced representative TempDB allocation by **96.9%** during stored-procedure optimization.
 - Engineered a Query Store plan-stability approach using multi-metric comparison, last-known-good plan analysis, Automatic Plan Correction awareness, validation, rollback, and audit controls.
 - Designed a SQL Server flight recorder that correlates evidence across **seven performance domains** instead of treating independent monitoring alerts as root causes.
+- Built RCA Command Center, a deterministic root-cause engine that named a live blocking chain **PRIMARY with HIGH confidence** (score **139.6**, **99.6%** of wait time), gave a ruled-out reason for **6 of 6** other domains, and stayed quiet on CPU even though it was **60.9%** of waits, because fewer than **0.01** sessions were waiting on it. Counting in-flight lock waits turned the first version's **INCONCLUSIVE** (score 40.3) on the same chain into the correct verdict.
 - Built resumable, window-aware, and storage-aware maintenance orchestration for multi-terabyte SQL Server environments.
 - Investigated large-scale SQL connectivity, session, workload, and replication architectures across enterprise environments.
 - Built an Always On Command Center that merges Extended Events, error logs, Agent logs and job history from every replica onto **one UTC timeline** (a failover across three replicas reads in order within **2 seconds**), measures the transaction log with **six independent rules**, and closes alerts only on measured recovery: a frozen DR replica kept the HA path at **0 seconds** of data loss, and a **300,000-row** delete was restored beside production and proven with identical SHA-256 digests.
@@ -80,23 +82,22 @@ The investigation preserves the evidence chain:
 
 > **Incident window → captured execution → runtime parameters → matching execution plan → plan findings → causal classification**
 
-**Roadmap:** An MCP-based AI agent layer, now in development, will interpret this evidence, reason across performance domains, explain root causes, and recommend corrective actions.
+**Reasoning layer:** [RCA Command Center](https://github.com/lachungo/sql-server-rca-command-center) reasons over this evidence: it correlates the seven domains for an incident window, explains the root cause and what was ruled out, and exposes 19 read-only MCP tools so an AI assistant can ask the same questions a DBA can. It diagnoses only: corrective actions stay with a person and change control.
 
 ---
 
 ## Technology Focus
 
 `SQL Server 2012–2025` · `T-SQL` · `Query Store` · `Extended Events`  
-`Always On Availability Groups` · `Azure SQL` · `AWS RDS`  
+`Always On Availability Groups` · `Transactional Replication` · `Azure SQL` · `AWS RDS`  
 `Execution Plans` · `Performance Tuning` · `HA/DR` · `Database Reliability`  
-`PowerShell` · `GitHub Actions` · `AI-Driven Automation`
-`Transactional Replication` to the line with Always On Availability Groups
+`PowerShell` · `Python` · `MCP` · `GitHub Actions` · `AI-Driven Automation`
 
 ---
 
 ## Certifications
 
-- Microsoft Certified: Azure Database Administrator Associate — **DP-300**
+- Microsoft Certified: Azure Database Administrator Associate — **DP-300** (renewal in progress)
 - Microsoft Certified: Azure Fundamentals — **AZ-900**
 - AWS Certified Cloud Practitioner — **CLF-C02**
 - Microsoft Certified IT Professional — SQL Server DBA
